@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Estados de Cuenta — RECTEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  :root {
+    --naranja: #E8500A;
+    --naranja-claro: #FF6B2B;
+    --negro: #0D0D0D;
+    --gris-oscuro: #1A1A1A;
+    --gris-medio: #2A2A2A;
+    --gris-borde: #3A3A3A;
+    --blanco: #F5F0EB;
+    --blanco-puro: #FFFFFF;
+    --rojo: #D93025;
+    --verde: #2ECC71;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --display: 'Bebas Neue', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--negro);
+    color: var(--blanco);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ── FONDO TEXTURA ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.03) 39px, rgba(255,255,255,0.03) 40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--gris-borde);
+    background: rgba(13,13,13,0.9);
+    backdrop-filter: blur(10px);
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-mark {
+    width: 90px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .logo-text {
+    font-family: var(--display);
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--blanco);
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--naranja);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--naranja);
+    border: 1px solid var(--naranja);
+    padding: 4px 10px;
+    letter-spacing: 2px;
+    opacity: 0.7;
+  }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+  }
+
+  .titulo-seccion {
+    font-family: var(--display);
+    font-size: clamp(48px, 8vw, 96px);
+    letter-spacing: 6px;
+    line-height: 0.9;
+    text-align: center;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--blanco) 40%, var(--naranja) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitulo {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: rgba(245,240,235,0.4);
+    letter-spacing: 3px;
+    text-align: center;
+    margin-bottom: 60px;
+    text-transform: uppercase;
+  }
+
+  /* ── ZONA DE DROP ── */
+  .drop-container {
+    width: 100%;
+    max-width: 680px;
+    position: relative;
+  }
+
+  .drop-zone {
+    border: 2px dashed var(--gris-borde);
+    border-radius: 4px;
+    padding: 64px 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    background: var(--gris-oscuro);
+  }
+
+  .drop-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(232,80,10,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .drop-zone.drag-over {
+    border-color: var(--naranja);
+    background: rgba(232,80,10,0.08);
+    transform: scale(1.01);
+  }
+
+  .drop-zone.drag-over::before { opacity: 1; }
+
+  .drop-zone:hover { border-color: rgba(232,80,10,0.5); }
+
+  .drop-icono {
+    font-size: 52px;
+    margin-bottom: 20px;
+    display: block;
+    transition: transform 0.3s;
+    filter: grayscale(0.3);
+  }
+
+  .drop-zone:hover .drop-icono,
+  .drop-zone.drag-over .drop-icono { transform: translateY(-6px) scale(1.1); }
+
+  .drop-titulo {
+    font-family: var(--display);
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--blanco);
+    margin-bottom: 8px;
+  }
+
+  .drop-desc {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: rgba(245,240,235,0.45);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .drop-formato {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: rgba(232,80,10,0.15);
+    border: 1px solid rgba(232,80,10,0.3);
+    color: var(--naranja-claro);
+    padding: 6px 16px;
+    letter-spacing: 2px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+  }
+
+  .btn-explorar {
+    display: inline-block;
+    background: var(--naranja);
+    color: white;
+    font-family: var(--display);
+    font-size: 16px;
+    letter-spacing: 3px;
+    padding: 14px 36px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    clip-path: polygon(4% 0%, 100% 0%, 96% 100%, 0% 100%);
+  }
+
+  .btn-explorar:hover {
+    background: var(--naranja-claro);
+    transform: translateY(-2px);
+  }
+
+  #file-input { display: none; }
+
+  /* ── ESTADO: PROCESANDO ── */
+  .estado-panel {
+    margin-top: 24px;
+    background: var(--gris-medio);
+    border: 1px solid var(--gris-borde);
+    border-radius: 4px;
+    padding: 24px 28px;
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .estado-panel.visible { display: block; }
+
+  .estado-fila {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .estado-fila:last-child { margin-bottom: 0; }
+
+  .estado-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-espera  { background: var(--gris-borde); }
+  .dot-proceso { background: var(--naranja); animation: pulso 1s infinite; }
+  .dot-ok      { background: var(--verde); }
+  .dot-error   { background: var(--rojo); }
+
+  @keyframes pulso {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .estado-texto {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: rgba(245,240,235,0.7);
+    letter-spacing: 1px;
+  }
+
+  /* ── RESULTADO ── */
+  .resultado-panel {
+    display: none;
+    margin-top: 24px;
+    background: rgba(46,204,113,0.07);
+    border: 1px solid rgba(46,204,113,0.3);
+    border-radius: 4px;
+    padding: 28px;
+    text-align: center;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .resultado-panel.visible { display: block; }
+
+  .resultado-nombre {
+    font-family: var(--display);
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--verde);
+    margin-bottom: 6px;
+  }
+
+  .resultado-info {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(245,240,235,0.5);
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+
+  .btn-descargar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--verde);
+    color: var(--negro);
+    font-family: var(--display);
+    font-size: 16px;
+    letter-spacing: 2px;
+    padding: 14px 32px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    clip-path: polygon(3% 0%, 100% 0%, 97% 100%, 0% 100%);
+    font-weight: 700;
+  }
+
+  .btn-descargar:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+  .btn-nuevo {
+    display: inline-block;
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(245,240,235,0.4);
+    cursor: pointer;
+    letter-spacing: 2px;
+    border: none;
+    background: none;
+    text-decoration: underline;
+    text-decoration-color: rgba(245,240,235,0.2);
+  }
+
+  .btn-nuevo:hover { color: var(--blanco); }
+
+  /* ── ERROR ── */
+  .error-panel {
+    display: none;
+    margin-top: 24px;
+    background: rgba(217,48,37,0.08);
+    border: 1px solid rgba(217,48,37,0.4);
+    border-radius: 4px;
+    padding: 22px 28px;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .error-panel.visible { display: block; }
+
+  .error-titulo {
+    font-family: var(--display);
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--rojo);
+    margin-bottom: 8px;
+  }
+
+  .error-msg {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(245,240,235,0.5);
+    letter-spacing: 1px;
+    line-height: 1.7;
+  }
+
+  /* ── RESUMEN DATOS ── */
+  .resumen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+    text-align: left;
+  }
+
+  .resumen-item {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--gris-borde);
+    padding: 12px 16px;
+    border-radius: 2px;
+  }
+
+  .resumen-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: rgba(245,240,235,0.35);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .resumen-valor {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--blanco);
+    font-weight: 600;
+  }
+
+  .resumen-valor.naranja { color: var(--naranja-claro); }
+  .resumen-valor.rojo { color: var(--rojo); }
+
+  /* ── PANEL SELECCIÓN FACTURAS ── */
+  .seleccion-panel {
+    display: none;
+    margin-top: 24px;
+    background: var(--gris-oscuro);
+    border: 1px solid var(--gris-borde);
+    border-radius: 4px;
+    padding: 28px;
+    animation: fadeUp 0.4s ease;
+  }
+  .seleccion-panel.visible { display: block; }
+
+  .seleccion-titulo {
+    font-family: var(--display);
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--blanco);
+    margin-bottom: 6px;
+  }
+
+  .seleccion-subtitulo {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(245,240,235,0.4);
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  .facturas-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+
+  .facturas-tabla th {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(245,240,235,0.4);
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--gris-borde);
+  }
+
+  .facturas-tabla td {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--blanco);
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(58,58,58,0.5);
+    vertical-align: middle;
+  }
+
+  .facturas-tabla tr.fila-quitada td {
+    text-decoration: line-through;
+    color: rgba(245,240,235,0.25);
+  }
+
+  .facturas-tabla tr.fila-vencida td.col-notas {
+    color: var(--rojo);
+    font-weight: 600;
+  }
+
+  .facturas-tabla tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .chk-factura {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--naranja);
+    cursor: pointer;
+  }
+
+  .seleccion-acciones {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .btn-generar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--naranja);
+    color: white;
+    font-family: var(--display);
+    font-size: 16px;
+    letter-spacing: 2px;
+    padding: 13px 30px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    clip-path: polygon(3% 0%, 100% 0%, 97% 100%, 0% 100%);
+  }
+  .btn-generar:hover { background: var(--naranja-claro); transform: translateY(-2px); }
+
+  .btn-sel-todos {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(245,240,235,0.4);
+    background: none;
+    border: 1px solid var(--gris-borde);
+    padding: 8px 14px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .btn-sel-todos:hover { color: var(--blanco); border-color: rgba(245,240,235,0.3); }
+
+  .seleccion-contador {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(245,240,235,0.4);
+    margin-left: auto;
+    letter-spacing: 1px;
+  }
+
+  .seleccion-contador span {
+    color: var(--naranja-claro);
+    font-weight: 600;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 5;
+    padding: 20px 40px;
+    border-top: 1px solid var(--gris-borde);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-txt {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(245,240,235,0.2);
+    letter-spacing: 2px;
+  }
+
+  .footer-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(232,80,10,0.4);
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-mark"><img src="data:image/jpeg;base64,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" alt="RECTEL Logo"/></div>
+    <div>
+      <div class="logo-text">RECTEL</div>
+      <div class="logo-sub">Recubrimientos Técnicos de León</div>
+    </div>
+  </div>
+  <div class="badge">CRESCENDO → PDF</div>
+</header>
+
+<main>
+  <div class="titulo-seccion">ESTADOS<br/>DE CUENTA</div>
+  <div class="subtitulo">Generador automático · Sistema CRESCENDO</div>
+
+  <div class="drop-container">
+
+    <!-- ZONA DE ARRASTRE -->
+    <div class="drop-zone" id="dropZone">
+      <span class="drop-icono">📄</span>
+      <div class="drop-titulo">ARRASTRA EL ARCHIVO</div>
+      <div class="drop-desc">
+        Suelta aquí el archivo de estado de cuenta<br/>
+        generado por el programa CRESCENDO
+      </div>
+      <div class="drop-formato">FORMATO: .001 / .TXT</div>
+      <br/>
+      <label class="btn-explorar" for="file-input">EXPLORAR ARCHIVO</label>
+      <input type="file" id="file-input" accept=".001,.txt,.TXT"/>
+    </div>
+
+    <!-- PANEL DE PROCESO -->
+    <div class="estado-panel" id="estadoPanel">
+      <div class="estado-fila">
+        <div class="estado-dot" id="dot1"></div>
+        <div class="estado-texto" id="txt1">Leyendo archivo...</div>
+      </div>
+      <div class="estado-fila">
+        <div class="estado-dot" id="dot2"></div>
+        <div class="estado-texto" id="txt2">Extrayendo datos del cliente</div>
+      </div>
+      <div class="estado-fila">
+        <div class="estado-dot" id="dot3"></div>
+        <div class="estado-texto" id="txt3">Procesando movimientos</div>
+      </div>
+      <div class="estado-fila">
+        <div class="estado-dot" id="dot4"></div>
+        <div class="estado-texto" id="txt4">Generando PDF</div>
+      </div>
+    </div>
+
+    <!-- PANEL DE RESULTADO -->
+    <div class="resultado-panel" id="resultadoPanel">
+      <div style="font-size:40px;margin-bottom:12px;">✅</div>
+      <div class="resultado-nombre" id="resultNombre">PDF Generado</div>
+      <div class="resultado-info" id="resultInfo"></div>
+      <div class="resumen-grid" id="resumenGrid"></div>
+      <br/>
+      <a class="btn-descargar" id="btnDescargar" href="#" download>
+        ⬇ DESCARGAR PDF
+      </a>
+      <br/>
+      <button class="btn-nuevo" id="btnNuevo">↩ Procesar otro archivo</button>
+    </div>
+
+    <!-- PANEL SELECCIÓN FACTURAS -->
+    <div class="seleccion-panel" id="seleccionPanel">
+      <div class="seleccion-titulo">SELECCIONAR FACTURAS</div>
+      <div class="seleccion-subtitulo" id="selSubtitulo">Desmarca las facturas que deseas EXCLUIR del estado de cuenta</div>
+      <table class="facturas-tabla">
+        <thead>
+          <tr>
+            <th style="width:36px">INCL.</th>
+            <th>REFERENCIA</th>
+            <th>FECHA EMI.</th>
+            <th>FECHA VEN.</th>
+            <th>CARGOS</th>
+            <th>ABONOS</th>
+            <th>SALDO</th>
+            <th>NOTA</th>
+          </tr>
+        </thead>
+        <tbody id="facturasBody"></tbody>
+      </table>
+      <div class="seleccion-acciones">
+        <button class="btn-sel-todos" id="btnTodos">✓ Seleccionar todos</button>
+        <button class="btn-sel-todos" id="btnNinguno">✗ Quitar todos</button>
+        <button class="btn-generar" id="btnGenerar">⚙ GENERAR PDF</button>
+        <div class="seleccion-contador">Incluidas: <span id="cntIncluidas">0</span> / <span id="cntTotal">0</span></div>
+      </div>
+    </div>
+
+    <!-- PANEL DE ERROR -->
+    <div class="error-panel" id="errorPanel">
+      <div class="error-titulo">⚠ ERROR AL PROCESAR</div>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="footer-txt">RECTEL © 2025 — USO INTERNO</div>
+  <div class="footer-tag">v2.0 · CRESCENDO PARSER</div>
+</footer>
+
+<script>
+const LOGO_BASE64 = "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";
+
+// ─────────────────────────────────────────────
+// UTILIDADES
+// ─────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+function limpiarTexto(txt) {
+  return txt
+    .replace(/\x8F/g, 'ó').replace(/\xA2/g, 'ó')
+    .replace(/\x82/g, 'é').replace(/\x83/g, 'â')
+    .replace(/\x87/g, 'ç').replace(/\x97/g, 'ú')
+    .replace(/\x96/g, 'ú').replace(/\xA0/g, 'á')
+    .replace(/\xA1/g, 'í').replace(/\xA3/g, 'ú')
+    .replace(/\xA4/g, 'ñ').replace(/\xA5/g, 'Ñ')
+    .replace(/\xC1/g, 'Á').replace(/\xC9/g, 'É')
+    .replace(/\xCD/g, 'Í').replace(/\xD3/g, 'Ó')
+    .replace(/\xDA/g, 'Ú').replace(/¢/g, 'ó')
+    .replace(/[^\x20-\x7E\n\rÁÉÍÓÚáéíóúñÑüÜ]/g, '?');
+}
+
+function parsearFecha(str) {
+  // dd/mm/yyyy
+  const [d, m, y] = str.split('/');
+  return new Date(+y, +m - 1, +d);
+}
+
+function setDot(n, estado) {
+  const dot = $('dot' + n);
+  dot.className = 'estado-dot dot-' + estado;
+}
+
+function setTxt(n, txt) {
+  $('txt' + n).textContent = txt;
+}
+
+// Estado global para el panel de selección
+let _datosGlobales = null;
+
+function resetUI() {
+  $('estadoPanel').classList.remove('visible');
+  $('resultadoPanel').classList.remove('visible');
+  $('errorPanel').classList.remove('visible');
+  $('seleccionPanel').classList.remove('visible');
+  [1,2,3,4].forEach(n => { setDot(n,'espera'); });
+}
+
+// ─────────────────────────────────────────────
+// PANEL DE SELECCIÓN DE FACTURAS
+// ─────────────────────────────────────────────
+function mostrarSeleccion(datos) {
+  _datosGlobales = datos;
+  const fechaCorte = parsearFecha(datos.fechaElaboracion);
+
+  const tbody = $('facturasBody');
+  tbody.innerHTML = '';
+
+  datos.movimientos.forEach((m, i) => {
+    const fv = parsearFecha(m.fechaVencimiento);
+    const vencida = fv < fechaCorte;
+    const tr = document.createElement('tr');
+    if (vencida) tr.classList.add('fila-vencida');
+
+    tr.innerHTML = `
+      <td style="text-align:center">
+        <input type="checkbox" class="chk-factura" data-idx="${i}" checked/>
+      </td>
+      <td>${m.ref}</td>
+      <td>${m.fechaEmision}</td>
+      <td>${m.fechaVencimiento}</td>
+      <td style="text-align:right">${m.cargo}</td>
+      <td style="text-align:right">${m.abono}</td>
+      <td style="text-align:right;font-weight:600">${m.saldo}</td>
+      <td class="col-notas">${vencida ? 'VENCIDA' : ''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  actualizarContador();
+  $('selSubtitulo').textContent = `Cliente: ${datos.nombreCliente} · ${datos.movimientos.length} facturas encontradas — desmarca las que deseas EXCLUIR`;
+  $('seleccionPanel').classList.add('visible');
+
+  // Listeners de checkboxes para tachar fila
+  tbody.querySelectorAll('.chk-factura').forEach(chk => {
+    chk.addEventListener('change', () => {
+      const tr = chk.closest('tr');
+      tr.classList.toggle('fila-quitada', !chk.checked);
+      actualizarContador();
+    });
+  });
+}
+
+function actualizarContador() {
+  const total = document.querySelectorAll('.chk-factura').length;
+  const incluidas = document.querySelectorAll('.chk-factura:checked').length;
+  $('cntIncluidas').textContent = incluidas;
+  $('cntTotal').textContent = total;
+}
+
+function getMovimientosFiltrados() {
+  const checks = document.querySelectorAll('.chk-factura');
+  return _datosGlobales.movimientos.filter((_, i) => checks[i] && checks[i].checked);
+}
+
+// ─────────────────────────────────────────────
+// PARSEAR ARCHIVO .001
+// ─────────────────────────────────────────────
+function parsearArchivo(texto) {
+  const lineas = texto.split('\n');
+  let nombreCliente = 'Cliente';
+  let direccion = '';
+  let ciudad = '';
+  let fechaElaboracion = '';
+  const movimientos = [];
+
+  // Regex para líneas de movimientos
+  const patron = /([A-Z]\d+)\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}\/\d{2}\/\d{4})\s+([\d,]+\.?\d*)\s+([\d,]+\.?\d*)\s+([\d,]+\.?\d*)/;
+
+  for (const linea of lineas) {
+    const l = linea.replace(/¢/g, 'ó').trim();
+
+    // Fecha del reporte (primera fecha encontrada)
+    if (!fechaElaboracion) {
+      const mf = l.match(/(\d{2}\/\d{2}\/\d{4})/);
+      if (mf) fechaElaboracion = mf[1];
+    }
+
+    // Nombre del cliente
+    if (l.includes('Cliente  :') || l.includes('Cliente :')) {
+      const partes = l.split(':');
+      if (partes[1]) {
+        nombreCliente = partes[1].trim();
+        // Quitar código numérico al inicio (ej: "001513 DIMO...")
+        nombreCliente = nombreCliente.replace(/^\d+\s+/, '');
+      }
+    }
+
+    // Dirección
+    if (l.toLowerCase().includes('direcci') && l.includes(':')) {
+      direccion = l.split(':').slice(1).join(':').trim();
+    }
+
+    // Ciudad
+    if (l.toLowerCase().includes('ciudad') && l.includes(':')) {
+      ciudad = l.split(':').slice(1).join(':').trim();
+    }
+
+    // Movimiento
+    const match = l.match(patron);
+    if (match) {
+      const [, ref, fe, fv, cargo, abono, saldo] = match;
+      movimientos.push({ ref, fechaEmision: fe, fechaVencimiento: fv, cargo, abono, saldo });
+    }
+  }
+
+  return { nombreCliente, direccion, ciudad, fechaElaboracion, movimientos };
+}
+
+// ─────────────────────────────────────────────
+// GENERAR PDF CON pdf-lib
+// ─────────────────────────────────────────────
+async function generarPDF(datos, nombreArchivo) {
+  const { PDFDocument, rgb, StandardFonts, degrees } = PDFLib;
+
+  const pdfDoc = await PDFDocument.create();
+  const fontBold   = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const fontNormal = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+  // Colores
+  const naranja   = rgb(0.910, 0.314, 0.039);
+  const rojo      = rgb(0.850, 0.188, 0.145);
+  const negro     = rgb(0.051, 0.051, 0.051);
+  const grisOscuro= rgb(0.2,   0.2,   0.2);
+  const grisMedio = rgb(0.5,   0.5,   0.5);
+  const grisClaro = rgb(0.85,  0.85,  0.85);
+  const blanco    = rgb(1,     1,     1);
+  const verdeDark = rgb(0.18, 0.63, 0.44);
+
+  const { nombreCliente, direccion, ciudad, fechaElaboracion, movimientos } = datos;
+  const fechaCorte = parsearFecha(fechaElaboracion);
+
+  // Calcular totales
+  let totalGeneral = 0, totalVencido = 0;
+  const movsProcesados = movimientos.map(m => {
+    const saldo = parseFloat(m.saldo.replace(/,/g, ''));
+    const fv = parsearFecha(m.fechaVencimiento);
+    const vencida = fv < fechaCorte;
+    if (vencida) totalVencido += saldo;
+    totalGeneral += saldo;
+    return { ...m, saldoNum: saldo, vencida };
+  });
+
+  const fmt = n => '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // ── PÁGINA ──
+  // Calculamos altura necesaria
+  const HEADER_H = 140;
+  const INFO_H   = 80;
+  const ROW_H    = 18;
+  const TABLE_HEADER_H = 20;
+  const TOTALES_H = 80;
+  const FIRMA_H   = 80;
+  const PADDING   = 40;
+
+  const alturaTotal = HEADER_H + INFO_H + TABLE_HEADER_H + (movsProcesados.length * ROW_H) + TOTALES_H + FIRMA_H + PADDING * 2;
+  const alturaPagina = Math.max(alturaTotal, 792); // Mínimo carta
+
+  const page = pdfDoc.addPage([612, alturaPagina]);
+  const { width, height } = page.getSize();
+
+  let curY = height - PADDING;
+
+  // ── FRANJA SUPERIOR NARANJA ──
+  page.drawRectangle({ x: 0, y: height - 8, width, height: 8, color: naranja });
+
+  // ── LOGO (izquierda) + DATOS EMPRESA (derecha del logo) ──
+  curY -= 10;
+  const LOGO_X = 40;
+  const LOGO_W = 120;
+  const LOGO_H = 46;
+  const INFO_X = LOGO_X + LOGO_W + 14; // texto empieza después del logo
+
+  try {
+    const logoBytes = Uint8Array.from(atob(LOGO_BASE64), c => c.charCodeAt(0));
+    const logoImg = await pdfDoc.embedJpg(logoBytes);
+    page.drawImage(logoImg, { x: LOGO_X, y: curY - LOGO_H + 10, width: LOGO_W, height: LOGO_H });
+  } catch(e) {
+    page.drawText('RECTEL', { x: LOGO_X, y: curY - 14, size: 28, font: fontBold, color: naranja });
+  }
+
+  // Texto empresa alineado a la derecha del logo
+  page.drawText('Recubrimientos Técnicos de León SA. de CV.', {
+    x: INFO_X, y: curY,
+    size: 8, font: fontBold, color: negro
+  });
+  page.drawText('PLANTA: TENERIAS #126 COL. CIUDAD INDUSTRIAL, LEON, GTO. TEL: 477 761-06-10', {
+    x: INFO_X, y: curY - 13,
+    size: 7, font: fontNormal, color: grisOscuro
+  });
+  page.drawText('TIENDAS: PROL. JUAREZ No. 1503-B / BLVD. HIDALGO No. 828 / BLVD. TORRES LANDA No. 6114', {
+    x: INFO_X, y: curY - 24,
+    size: 7, font: fontNormal, color: grisOscuro
+  });
+  page.drawText('Email: rectel1@prodigy.net.mx', {
+    x: INFO_X, y: curY - 35,
+    size: 7, font: fontNormal, color: grisOscuro
+  });
+
+  // Fecha (extremo derecho)
+  page.drawText(`Fecha: ${fechaElaboracion}`, {
+    x: width - 140, y: curY - 35,
+    size: 9, font: fontBold, color: negro
+  });
+
+  curY -= 60;
+
+  // Línea divisoria
+  page.drawLine({ start: { x: 40, y: curY }, end: { x: width - 40, y: curY }, thickness: 1, color: grisClaro });
+  curY -= 16;
+
+  // ── TÍTULO ──
+  const tituloW = fontBold.widthOfTextAtSize('ESTADO DE CUENTA', 16);
+  page.drawText('ESTADO DE CUENTA', {
+    x: (width - tituloW) / 2, y: curY,
+    size: 16, font: fontBold, color: negro
+  });
+  curY -= 22;
+
+  // ── INFO CLIENTE ──
+  page.drawText(`Cliente: ${nombreCliente}`, { x: 40, y: curY, size: 9, font: fontBold, color: negro });
+  curY -= 14;
+  if (direccion) {
+    page.drawText(`Dirección: ${direccion}`, { x: 40, y: curY, size: 8, font: fontNormal, color: grisOscuro });
+    curY -= 12;
+  }
+  if (ciudad) {
+    page.drawText(`Ciudad: ${ciudad}`, { x: 40, y: curY, size: 8, font: fontNormal, color: grisOscuro });
+    curY -= 12;
+  }
+  curY -= 12;
+
+  // ── TABLA ENCABEZADO ──
+  const COL_X  = [40, 105, 185, 265, 345, 420, 495];
+  const COL_W  = [60,  78,  78,  78,  73,  73,  77];
+  const COLS   = ['NOTAS','REFERENCIA','FECHA','VENCE','CARGOS','ABONOS','SALDO'];
+
+  // Fondo encabezado
+  page.drawRectangle({
+    x: 40, y: curY - 4,
+    width: width - 80, height: TABLE_HEADER_H,
+    color: naranja
+  });
+
+  COLS.forEach((col, i) => {
+    const tw = fontBold.widthOfTextAtSize(col, 7.5);
+    const cx = COL_X[i] + (COL_W[i] - tw) / 2;
+    page.drawText(col, { x: cx, y: curY + 3, size: 7.5, font: fontBold, color: blanco });
+  });
+
+  curY -= TABLE_HEADER_H;
+
+  // ── FILAS ──
+  movsProcesados.forEach((m, idx) => {
+    const bgColor = idx % 2 === 0 ? rgb(0.97, 0.97, 0.97) : blanco;
+    page.drawRectangle({ x: 40, y: curY - 4, width: width - 80, height: ROW_H, color: bgColor });
+
+    const celdas = [
+      m.vencida ? 'VENCIDA' : '',
+      m.ref,
+      m.fechaEmision,
+      m.fechaVencimiento,
+      m.cargo,
+      m.abono,
+      m.saldo
+    ];
+
+    celdas.forEach((val, i) => {
+      const esVencida = i === 0 && m.vencida;
+      const esNum = i >= 4;
+      const fnt = esVencida ? fontBold : fontNormal;
+      const col = esVencida ? rojo : negro;
+      const sz = 7.5;
+      const tw = fnt.widthOfTextAtSize(val, sz);
+      let cx;
+      if (esNum || i === 0) {
+        cx = COL_X[i] + (COL_W[i] - tw) / 2; // centrado
+      } else {
+        cx = COL_X[i] + 3; // izquierda
+      }
+      page.drawText(val, { x: cx, y: curY + 2, size: sz, font: fnt, color: col });
+    });
+
+    curY -= ROW_H;
+  });
+
+  // Línea cierre tabla
+  page.drawLine({ start: { x: 40, y: curY }, end: { x: width - 40, y: curY }, thickness: 0.5, color: grisClaro });
+  curY -= 22;
+
+  // ── TOTALES ──
+  const TOTALES_X = width - 260;
+
+  // Saldo total
+  page.drawRectangle({ x: TOTALES_X, y: curY - 6, width: 220, height: 20, color: rgb(0.9,0.9,0.9) });
+  page.drawText('SALDO TOTAL:', { x: TOTALES_X + 8, y: curY + 2, size: 9, font: fontBold, color: negro });
+  const stW = fontBold.widthOfTextAtSize(fmt(totalGeneral), 9);
+  page.drawText(fmt(totalGeneral), { x: TOTALES_X + 220 - stW - 8, y: curY + 2, size: 9, font: fontBold, color: negro });
+  curY -= 26;
+
+  // Total vencido
+  page.drawRectangle({ x: TOTALES_X, y: curY - 6, width: 220, height: 20, color: rgb(0.98, 0.92, 0.92) });
+  page.drawText('TOTAL VENCIDO:', { x: TOTALES_X + 8, y: curY + 2, size: 9, font: fontBold, color: rojo });
+  const tvW = fontBold.widthOfTextAtSize(fmt(totalVencido), 9);
+  page.drawText(fmt(totalVencido), { x: TOTALES_X + 220 - tvW - 8, y: curY + 2, size: 9, font: fontBold, color: rojo });
+  curY -= 36;
+
+  // ── LEYENDA ──
+  const leyenda = 'LE RECORDAMOS QUE TODA CUENTA QUE PRESENTE VENCIMIENTO POR CUALQUIER CANTIDAD';
+  const leyenda2 = 'SERA MOTIVO DE RETENCION DE CREDITO HASTA QUE NO ESTE AL CORRIENTE EN SUS PAGOS.';
+  const lw = fontNormal.widthOfTextAtSize(leyenda, 7);
+  page.drawText(leyenda,  { x: (width - lw) / 2, y: curY, size: 7, font: fontNormal, color: grisMedio });
+  curY -= 11;
+  const lw2 = fontNormal.widthOfTextAtSize(leyenda2, 7);
+  page.drawText(leyenda2, { x: (width - lw2) / 2, y: curY, size: 7, font: fontNormal, color: grisMedio });
+  curY -= 36;
+
+  // ── FIRMA ──
+  page.drawLine({ start: { x: 40, y: curY }, end: { x: width - 40, y: curY }, thickness: 0.5, color: grisClaro });
+  curY -= 14;
+  page.drawText('Recibo Estado de Cuenta: _________________________', {
+    x: 40, y: curY, size: 8, font: fontNormal, color: negro
+  });
+  page.drawText('Fecha: ____________   Hora: ____________', {
+    x: width - 260, y: curY, size: 8, font: fontNormal, color: negro
+  });
+
+  // ── FRANJA INFERIOR ──
+  page.drawRectangle({ x: 0, y: 0, width, height: 6, color: naranja });
+
+  const pdfBytes = await pdfDoc.save();
+  return pdfBytes;
+}
+
+// ─────────────────────────────────────────────
+// FLUJO PRINCIPAL
+// ─────────────────────────────────────────────
+async function procesarArchivo(file) {
+  resetUI();
+  $('estadoPanel').classList.add('visible');
+  $('errorPanel').classList.remove('visible');
+  $('resultadoPanel').classList.remove('visible');
+
+  try {
+    // Paso 1: Leer
+    setDot(1,'proceso'); setTxt(1, 'Leyendo archivo: ' + file.name);
+    await delay(300);
+
+    const texto = await leerArchivo(file);
+    setDot(1,'ok'); setTxt(1, '✓ Archivo leído correctamente');
+
+    // Paso 2: Extraer datos
+    setDot(2,'proceso'); setTxt(2, 'Extrayendo datos del cliente...');
+    await delay(200);
+
+    const datos = parsearArchivo(texto);
+    if (!datos.fechaElaboracion) throw new Error('No se encontró la fecha en el archivo. ¿Es un archivo válido de CRESCENDO?');
+    if (datos.movimientos.length === 0) throw new Error('No se encontraron movimientos en el archivo. Verifica que sea un estado de cuenta de CRESCENDO.');
+
+    setDot(2,'ok'); setTxt(2, `✓ Cliente: ${datos.nombreCliente}`);
+
+    // Paso 3: Procesar
+    setDot(3,'proceso'); setTxt(3, `Procesando ${datos.movimientos.length} movimientos...`);
+    await delay(300);
+
+    const fechaCorte = parsearFecha(datos.fechaElaboracion);
+    let totalGeneral = 0, totalVencido = 0, countVencidas = 0;
+    datos.movimientos.forEach(m => {
+      const saldo = parseFloat(m.saldo.replace(/,/g, ''));
+      const fv = parsearFecha(m.fechaVencimiento);
+      if (fv < fechaCorte) { totalVencido += saldo; countVencidas++; }
+      totalGeneral += saldo;
+    });
+
+    setDot(3,'ok'); setTxt(3, `✓ ${datos.movimientos.length} movimientos, ${countVencidas} vencidos`);
+    setDot(4,'ok'); setTxt(4, '✓ Listo — selecciona las facturas a incluir');
+
+    await delay(400);
+
+    // Mostrar panel de selección
+    $('estadoPanel').classList.remove('visible');
+    mostrarSeleccion(datos);
+
+  } catch (err) {
+    [1,2,3,4].forEach(n => { if ($('dot'+n).className.includes('proceso')) setDot(n,'error'); });
+    await delay(300);
+    $('estadoPanel').classList.remove('visible');
+    $('errorPanel').classList.add('visible');
+    $('errorMsg').textContent = err.message || 'Error desconocido al procesar el archivo.';
+  }
+}
+
+function leerArchivo(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(limpiarTexto(e.target.result));
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+    reader.readAsText(file, 'latin1');
+  });
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ─────────────────────────────────────────────
+// GENERAR PDF DESDE SELECCIÓN
+// ─────────────────────────────────────────────
+async function ejecutarGeneracionPDF() {
+  const movsSeleccionados = getMovimientosFiltrados();
+  if (movsSeleccionados.length === 0) {
+    alert('Debes incluir al menos una factura para generar el PDF.');
+    return;
+  }
+
+  $('seleccionPanel').classList.remove('visible');
+
+  const datosFiltrados = { ..._datosGlobales, movimientos: movsSeleccionados };
+
+  const btn = $('btnGenerar');
+  btn.textContent = '⏳ GENERANDO...';
+  btn.disabled = true;
+
+  try {
+    const pdfBytes = await generarPDF(datosFiltrados);
+    const nombreLimpio = datosFiltrados.nombreCliente.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]/g, '_').replace(/\s+/g, '_');
+    const excluidas = _datosGlobales.movimientos.length - movsSeleccionados.length;
+    const sufijo = excluidas > 0 ? '_ajustado' : '';
+    const nombrePDF = `estado_de_cuenta_de_${nombreLimpio}${sufijo}.pdf`;
+
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+
+    const fmt = n => '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fechaCorte = parsearFecha(datosFiltrados.fechaElaboracion);
+    let totalGeneral = 0, totalVencido = 0;
+    movsSeleccionados.forEach(m => {
+      const s = parseFloat(m.saldo.replace(/,/g, ''));
+      totalGeneral += s;
+      if (parsearFecha(m.fechaVencimiento) < fechaCorte) totalVencido += s;
+    });
+
+    $('resultNombre').textContent = nombrePDF;
+    $('resultInfo').textContent = `${movsSeleccionados.length} facturas incluidas${excluidas > 0 ? ` · ${excluidas} excluidas` : ''} · Fecha: ${datosFiltrados.fechaElaboracion}`;
+
+    $('resumenGrid').innerHTML = `
+      <div class="resumen-item">
+        <div class="resumen-label">Cliente</div>
+        <div class="resumen-valor">${datosFiltrados.nombreCliente}</div>
+      </div>
+      <div class="resumen-item">
+        <div class="resumen-label">Facturas incluidas</div>
+        <div class="resumen-valor naranja">${movsSeleccionados.length} de ${_datosGlobales.movimientos.length}</div>
+      </div>
+      <div class="resumen-item">
+        <div class="resumen-label">Saldo Total</div>
+        <div class="resumen-valor">${fmt(totalGeneral)}</div>
+      </div>
+      <div class="resumen-item">
+        <div class="resumen-label">Total Vencido</div>
+        <div class="resumen-valor rojo">${fmt(totalVencido)}</div>
+      </div>
+    `;
+
+    const btnDesc = $('btnDescargar');
+    btnDesc.href = url;
+    btnDesc.download = nombrePDF;
+    $('resultadoPanel').classList.add('visible');
+    btnDesc.click();
+
+  } catch(err) {
+    $('errorPanel').classList.add('visible');
+    $('errorMsg').textContent = err.message || 'Error al generar el PDF.';
+  } finally {
+    btn.textContent = '⚙ GENERAR PDF';
+    btn.disabled = false;
+  }
+}
+
+// ─────────────────────────────────────────────
+// EVENTOS
+// ─────────────────────────────────────────────
+const dropZone = $('dropZone');
+const fileInput = $('file-input');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) procesarArchivo(file);
+});
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) procesarArchivo(e.target.files[0]);
+});
+
+$('btnNuevo').addEventListener('click', () => {
+  $('resultadoPanel').classList.remove('visible');
+  $('errorPanel').classList.remove('visible');
+  $('seleccionPanel').classList.remove('visible');
+  fileInput.value = '';
+});
+
+$('btnGenerar').addEventListener('click', ejecutarGeneracionPDF);
+
+$('btnTodos').addEventListener('click', () => {
+  document.querySelectorAll('.chk-factura').forEach(chk => {
+    chk.checked = true;
+    chk.closest('tr').classList.remove('fila-quitada');
+  });
+  actualizarContador();
+});
+
+$('btnNinguno').addEventListener('click', () => {
+  document.querySelectorAll('.chk-factura').forEach(chk => {
+    chk.checked = false;
+    chk.closest('tr').classList.add('fila-quitada');
+  });
+  actualizarContador();
+});
+</script>
+</body>
+</html>
